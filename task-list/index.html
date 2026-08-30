@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Task List App</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+
+<body>
+
+  <div class="app-wrapper">
+
+    <!-- ══════════════════════════════
+         HEADER
+    ══════════════════════════════ -->
+    <header class="app-header">
+      <div class="header-inner">
+        <div class="header-title">
+          <!-- Ikon checklist -->
+          <div class="header-icon">
+            <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                    d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0
+                       00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2
+                       2 0 012 2m-6 9l2 2 4-4"/>
+            </svg>
+          </div>
+          <h1>Task List</h1>
+        </div>
+
+        <!-- Tombol toggle dark mode -->
+        <button id="btn-dark-mode" class="btn-icon" title="Ganti tema" onclick="toggleDarkMode()">
+          <svg id="icon-moon" width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                  d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/>
+          </svg>
+          <svg id="icon-sun" width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24" style="display:none">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                  d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364-6.364l-.707.707M6.343
+                     17.657l-.707.707m12.728 0l-.707-.707M6.343 6.343l-.707-.707
+                     M12 5a7 7 0 100 14A7 7 0 0012 5z"/>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- ══════════════════════════════
+         MAIN CONTENT
+    ══════════════════════════════ -->
+    <main class="app-main">
+
+      <!-- ── Form tambah tugas ── -->
+      <form id="form-add-task" class="form-add" onsubmit="handleAddTask(event)">
+        <input
+          id="input-task"
+          type="text"
+          placeholder="Tambah tugas baru..."
+          class="input-task"
+          autocomplete="off"
+          maxlength="120"
+        />
+        <button type="submit" class="btn-add">
+          <svg width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"/>
+          </svg>
+          <span>Tambah</span>
+        </button>
+      </form>
+
+      <!-- ── Filter tabs (All / Active / Completed) ── -->
+      <!-- Jumlah tugas ditampilkan langsung di label tab, bukan stats chip terpisah -->
+      <div class="filter-tabs" role="tablist" aria-label="Filter tugas">
+        <button
+          id="tab-all"
+          class="tab-btn active"
+          role="tab"
+          aria-selected="true"
+          onclick="setFilter('all')"
+        >
+          All <span id="count-all" class="tab-count">0</span>
+        </button>
+        <button
+          id="tab-active"
+          class="tab-btn"
+          role="tab"
+          aria-selected="false"
+          onclick="setFilter('active')"
+        >
+          Active <span id="count-active" class="tab-count">0</span>
+        </button>
+        <button
+          id="tab-completed"
+          class="tab-btn"
+          role="tab"
+          aria-selected="false"
+          onclick="setFilter('completed')"
+        >
+          Completed <span id="count-completed" class="tab-count">0</span>
+        </button>
+      </div>
+
+      <!-- ── Daftar tugas ── -->
+      <section class="task-list-section" aria-label="Daftar tugas">
+        <!-- Pesan kosong (tampil jika tidak ada tugas) -->
+        <div id="empty-state" class="empty-state" style="display:none">
+          <svg width="48" height="48" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"
+                  d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0
+                     00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/>
+          </svg>
+          <p id="empty-text">Belum ada tugas.</p>
+        </div>
+
+        <!-- List item dirender oleh renderTasks() di script.js -->
+        <ul id="task-list" role="list" aria-label="Task items"></ul>
+      </section>
+
+      <!-- ── Footer aksi massal ── -->
+      <div id="bulk-actions" class="bulk-actions" style="display:none">
+        <span id="remaining-text" class="remaining-text"></span>
+        <button class="btn-clear-completed" onclick="clearCompleted()">
+          Hapus yang selesai
+        </button>
+      </div>
+
+    </main>
+  </div>
+
+  <!-- ── Toast notifikasi ── -->
+  <div id="toast" class="toast" role="alert" aria-live="polite"></div>
+
+  <script src="script.js"></script>
+</body>
+</html>

@@ -1,0 +1,952 @@
+<!DOCTYPE html>
+<html lang="id" class="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AdminDash — Dashboard Modern</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    /* ──────────────────────────────────────────────
+       Tailwind custom config: warna brand biru & oranye
+    ────────────────────────────────────────────── */
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              50:  '#eff6ff',
+              100: '#dbeafe',
+              200: '#bfdbfe',
+              500: '#3b82f6',
+              600: '#2563eb',
+              700: '#1d4ed8',
+              800: '#1e40af',
+              900: '#1e3a8a',
+            },
+            accent: {
+              400: '#fb923c',
+              500: '#f97316',
+              600: '#ea580c',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    /* ──────────────────────────────────────────────
+       Custom CSS — hal yang tidak bisa dilakukan Tailwind saja
+    ────────────────────────────────────────────── */
+
+    /* Smooth transition global */
+    *, *::before, *::after { transition: background-color .25s, color .25s, border-color .25s; }
+
+    /* Scrollbar tipis */
+    ::-webkit-scrollbar { width: 5px; height: 5px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #93c5fd; border-radius: 99px; }
+
+    /* Sidebar overlay di mobile */
+    #sidebar-overlay { display: none; }
+    #sidebar-overlay.active { display: block; }
+
+    /* Sidebar aktif di mobile */
+    #sidebar { transform: translateX(-100%); transition: transform .3s ease; }
+    #sidebar.open { transform: translateX(0); }
+
+    /* Di atas md, sidebar selalu terlihat */
+    @media (min-width: 768px) {
+      #sidebar { transform: translateX(0); }
+    }
+
+    /* Animasi fade-in kartu */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(16px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    .fade-up { animation: fadeUp .4s ease both; }
+    .fade-up:nth-child(2) { animation-delay: .08s; }
+    .fade-up:nth-child(3) { animation-delay: .16s; }
+    .fade-up:nth-child(4) { animation-delay: .24s; }
+
+    /* Bar chart bar animasi */
+    .chart-bar { transition: height .6s cubic-bezier(.4,0,.2,1), opacity .3s; }
+    .chart-bar:hover { opacity: .85; }
+
+    /* Tabel row hover */
+    .table-row { transition: background .2s; }
+
+    /* Tombol aktif nav */
+    .nav-item.active { background: rgba(59,130,246,.15); color: #2563eb; font-weight: 600; }
+    .dark .nav-item.active { background: rgba(59,130,246,.25); color: #93c5fd; }
+
+    /* Toggle switch */
+    .toggle-track { width: 40px; height: 22px; background: #cbd5e1; border-radius: 99px; cursor: pointer; position: relative; transition: background .25s; }
+    .toggle-track.on { background: #3b82f6; }
+    .toggle-thumb { width: 16px; height: 16px; background: #fff; border-radius: 50%; position: absolute; top: 3px; left: 3px; transition: left .25s; box-shadow: 0 1px 4px rgba(0,0,0,.2); }
+    .toggle-track.on .toggle-thumb { left: 21px; }
+
+    /* Badge pulse */
+    @keyframes pulse-dot { 0%,100% { transform: scale(1); } 50% { transform: scale(1.3); } }
+    .pulse-dot { animation: pulse-dot 1.5s infinite; }
+
+    /* Dark mode surface */
+    .dark body          { background: #0f172a; color: #e2e8f0; }
+    .dark .surface      { background: #1e293b; border-color: #334155; }
+    .dark .surface-2    { background: #0f172a; }
+    .dark .text-muted   { color: #94a3b8; }
+    .dark #sidebar      { background: #1e293b; border-color: #334155; }
+  </style>
+</head>
+
+<body class="bg-gray-50 text-gray-800 dark:bg-slate-900 dark:text-slate-100 min-h-screen">
+
+  <!-- ══════════════════════════════════════════════
+       SIDEBAR OVERLAY (mobile backdrop)
+  ══════════════════════════════════════════════ -->
+  <div id="sidebar-overlay"
+       class="fixed inset-0 bg-black/40 z-20 md:hidden"
+       onclick="closeSidebar()">
+  </div>
+
+  <!-- ══════════════════════════════════════════════
+       SIDEBAR
+  ══════════════════════════════════════════════ -->
+  <aside id="sidebar"
+         class="fixed top-0 left-0 h-full w-64 bg-white dark:bg-slate-800 border-r border-gray-200 dark:border-slate-700 z-30 flex flex-col">
+
+    <!-- Logo -->
+    <div class="flex items-center gap-3 px-6 py-5 border-b border-gray-100 dark:border-slate-700">
+      <div class="w-8 h-8 rounded-lg bg-brand-600 flex items-center justify-center">
+        <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/>
+        </svg>
+      </div>
+      <span class="text-lg font-bold text-brand-700 dark:text-brand-300">AdminDash</span>
+    </div>
+
+    <!-- Nav menu -->
+    <nav class="flex-1 px-3 py-4 space-y-1 overflow-y-auto" aria-label="Navigasi utama">
+      <p class="px-3 mb-2 text-xs font-semibold uppercase tracking-wider text-gray-400 dark:text-slate-500">Menu</p>
+
+      <button class="nav-item active w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm text-gray-700 dark:text-slate-200 hover:bg-brand-50 dark:hover:bg-slate-700"
+              onclick="setActiveNav(this, 'dashboard')">
+        <!-- Icon Dashboard -->
+        <svg class="w-4.5 h-4.5 w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/>
+        </svg>
+        <span>Dashboard</span>
+      </button>
+
+      <button class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm text-gray-700 dark:text-slate-200 hover:bg-brand-50 dark:hover:bg-slate-700"
+              onclick="setActiveNav(this, 'analytics')">
+        <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/>
+        </svg>
+        <span>Analitik</span>
+      </button>
+
+      <button class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm text-gray-700 dark:text-slate-200 hover:bg-brand-50 dark:hover:bg-slate-700"
+              onclick="setActiveNav(this, 'users')">
+        <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"/>
+        </svg>
+        <span>Pengguna</span>
+      </button>
+
+      <button class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm text-gray-700 dark:text-slate-200 hover:bg-brand-50 dark:hover:bg-slate-700"
+              onclick="setActiveNav(this, 'orders')">
+        <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/>
+        </svg>
+        <span>Pesanan</span>
+        <!-- Badge notif -->
+        <span class="ml-auto bg-accent-500 text-white text-xs font-bold px-1.5 py-0.5 rounded-full">5</span>
+      </button>
+
+      <button class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm text-gray-700 dark:text-slate-200 hover:bg-brand-50 dark:hover:bg-slate-700"
+              onclick="setActiveNav(this, 'products')">
+        <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/>
+        </svg>
+        <span>Produk</span>
+      </button>
+
+      <p class="px-3 mt-4 mb-2 text-xs font-semibold uppercase tracking-wider text-gray-400 dark:text-slate-500">Sistem</p>
+
+      <button class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm text-gray-700 dark:text-slate-200 hover:bg-brand-50 dark:hover:bg-slate-700"
+              onclick="setActiveNav(this, 'settings')">
+        <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/>
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+        </svg>
+        <span>Pengaturan</span>
+      </button>
+    </nav>
+
+    <!-- User profile mini -->
+    <div class="px-4 py-4 border-t border-gray-100 dark:border-slate-700 flex items-center gap-3">
+      <img src="https://ui-avatars.com/api/?name=Admin+User&background=2563eb&color=fff&size=40"
+           alt="Avatar admin" class="w-9 h-9 rounded-full" />
+      <div class="flex-1 min-w-0">
+        <p class="text-sm font-semibold truncate">Admin User</p>
+        <p class="text-xs text-gray-400 dark:text-slate-400 truncate">admin@domain.com</p>
+      </div>
+      <button onclick="logout()" title="Logout"
+              class="text-gray-400 hover:text-red-500 transition-colors">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/>
+        </svg>
+      </button>
+    </div>
+  </aside>
+
+  <!-- ══════════════════════════════════════════════
+       MAIN WRAPPER (offset sidebar di desktop)
+  ══════════════════════════════════════════════ -->
+  <div class="md:pl-64 flex flex-col min-h-screen">
+
+    <!-- ── HEADER ─────────────────────────────────── -->
+    <header class="sticky top-0 z-10 bg-white dark:bg-slate-800 border-b border-gray-200 dark:border-slate-700 px-4 md:px-6 py-3 flex items-center gap-4">
+
+      <!-- Hamburger (mobile) -->
+      <button id="hamburger" onclick="openSidebar()" aria-label="Buka menu"
+              class="md:hidden text-gray-500 dark:text-slate-400 hover:text-brand-600 transition-colors">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
+        </svg>
+      </button>
+
+      <!-- Judul halaman dinamis -->
+      <h1 id="page-title" class="text-base font-semibold text-gray-800 dark:text-slate-100 flex-1">Dashboard</h1>
+
+      <!-- Search bar -->
+      <div class="hidden sm:flex items-center bg-gray-100 dark:bg-slate-700 rounded-xl px-3 py-1.5 gap-2 w-52 md:w-64">
+        <svg class="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+        </svg>
+        <input id="global-search" type="search" placeholder="Cari..." aria-label="Pencarian global"
+               class="bg-transparent text-sm outline-none w-full text-gray-700 dark:text-slate-200 placeholder-gray-400"
+               oninput="handleGlobalSearch(this.value)" />
+      </div>
+
+      <!-- Notifikasi -->
+      <div class="relative">
+        <button onclick="toggleNotif()" aria-label="Notifikasi"
+                class="relative text-gray-500 dark:text-slate-400 hover:text-brand-600 transition-colors p-1">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                  d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/>
+          </svg>
+          <!-- Dot merah -->
+          <span class="pulse-dot absolute top-0.5 right-0.5 w-2 h-2 bg-red-500 rounded-full"></span>
+        </button>
+        <!-- Dropdown notif -->
+        <div id="notif-dropdown"
+             class="hidden absolute right-0 mt-2 w-72 bg-white dark:bg-slate-800 rounded-2xl shadow-xl border border-gray-100 dark:border-slate-700 overflow-hidden z-50">
+          <div class="px-4 py-3 border-b border-gray-100 dark:border-slate-700 flex items-center justify-between">
+            <span class="font-semibold text-sm">Notifikasi</span>
+            <button onclick="clearNotif()" class="text-xs text-brand-600 hover:underline">Hapus semua</button>
+          </div>
+          <ul id="notif-list" class="divide-y divide-gray-50 dark:divide-slate-700 max-h-60 overflow-y-auto">
+            <!-- diisi JS -->
+          </ul>
+          <div class="px-4 py-2 text-center">
+            <button class="text-xs text-brand-600 hover:underline">Lihat semua</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Dark mode toggle -->
+      <button onclick="toggleDarkMode()" aria-label="Ganti tema" title="Ganti tema gelap/terang"
+              class="text-gray-500 dark:text-slate-400 hover:text-brand-600 transition-colors p-1">
+        <svg id="icon-sun" class="w-5 h-5 hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364-6.364l-.707.707M6.343 17.657l-.707.707m12.728 0l-.707-.707M6.343 6.343l-.707-.707M12 5a7 7 0 100 14A7 7 0 0012 5z"/>
+        </svg>
+        <svg id="icon-moon" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/>
+        </svg>
+      </button>
+    </header>
+
+    <!-- ── MAIN CONTENT ───────────────────────────── -->
+    <main class="flex-1 px-4 md:px-6 py-6 space-y-6">
+
+      <!-- Breadcrumb -->
+      <nav aria-label="Breadcrumb" class="text-xs text-gray-400 dark:text-slate-500">
+        <ol class="flex items-center gap-1">
+          <li>Beranda</li>
+          <li class="before:content-['/'] before:mx-1" id="breadcrumb-page">Dashboard</li>
+        </ol>
+      </nav>
+
+      <!-- ── STAT CARDS ─────────────────────────── -->
+      <section aria-label="Statistik utama"
+               class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+
+        <!-- Card: Pendapatan -->
+        <article class="fade-up bg-white dark:bg-slate-800 rounded-2xl shadow-sm border border-gray-100 dark:border-slate-700 p-5 hover:shadow-md transition-shadow">
+          <div class="flex items-start justify-between">
+            <div>
+              <p class="text-xs font-medium text-gray-500 dark:text-slate-400 uppercase tracking-wide">Pendapatan</p>
+              <p class="text-2xl font-bold mt-1 text-gray-900 dark:text-white">
+                Rp <span class="counter" data-target="128750000">0</span>
+              </p>
+              <p class="text-xs mt-1 text-green-500 font-medium">▲ 12.4% bulan ini</p>
+            </div>
+            <div class="w-10 h-10 rounded-xl bg-brand-100 dark:bg-brand-900 flex items-center justify-center shrink-0">
+              <svg class="w-5 h-5 text-brand-600 dark:text-brand-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                      d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+              </svg>
+            </div>
+          </div>
+        </article>
+
+        <!-- Card: Pesanan -->
+        <article class="fade-up bg-white dark:bg-slate-800 rounded-2xl shadow-sm border border-gray-100 dark:border-slate-700 p-5 hover:shadow-md transition-shadow">
+          <div class="flex items-start justify-between">
+            <div>
+              <p class="text-xs font-medium text-gray-500 dark:text-slate-400 uppercase tracking-wide">Pesanan</p>
+              <p class="text-2xl font-bold mt-1 text-gray-900 dark:text-white">
+                <span class="counter" data-target="3842">0</span>
+              </p>
+              <p class="text-xs mt-1 text-green-500 font-medium">▲ 8.1% bulan ini</p>
+            </div>
+            <div class="w-10 h-10 rounded-xl bg-accent-400/20 flex items-center justify-center shrink-0">
+              <svg class="w-5 h-5 text-accent-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                      d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/>
+              </svg>
+            </div>
+          </div>
+        </article>
+
+        <!-- Card: Pengguna -->
+        <article class="fade-up bg-white dark:bg-slate-800 rounded-2xl shadow-sm border border-gray-100 dark:border-slate-700 p-5 hover:shadow-md transition-shadow">
+          <div class="flex items-start justify-between">
+            <div>
+              <p class="text-xs font-medium text-gray-500 dark:text-slate-400 uppercase tracking-wide">Pengguna</p>
+              <p class="text-2xl font-bold mt-1 text-gray-900 dark:text-white">
+                <span class="counter" data-target="21409">0</span>
+              </p>
+              <p class="text-xs mt-1 text-green-500 font-medium">▲ 5.7% bulan ini</p>
+            </div>
+            <div class="w-10 h-10 rounded-xl bg-purple-100 dark:bg-purple-900 flex items-center justify-center shrink-0">
+              <svg class="w-5 h-5 text-purple-600 dark:text-purple-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                      d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"/>
+              </svg>
+            </div>
+          </div>
+        </article>
+
+        <!-- Card: Konversi -->
+        <article class="fade-up bg-white dark:bg-slate-800 rounded-2xl shadow-sm border border-gray-100 dark:border-slate-700 p-5 hover:shadow-md transition-shadow">
+          <div class="flex items-start justify-between">
+            <div>
+              <p class="text-xs font-medium text-gray-500 dark:text-slate-400 uppercase tracking-wide">Konversi</p>
+              <p class="text-2xl font-bold mt-1 text-gray-900 dark:text-white">
+                <span class="counter" data-target="68">0</span>%
+              </p>
+              <p class="text-xs mt-1 text-red-400 font-medium">▼ 1.2% bulan ini</p>
+            </div>
+            <div class="w-10 h-10 rounded-xl bg-green-100 dark:bg-green-900 flex items-center justify-center shrink-0">
+              <svg class="w-5 h-5 text-green-600 dark:text-green-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                      d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/>
+              </svg>
+            </div>
+          </div>
+        </article>
+      </section>
+
+      <!-- ── CHART + AKTIVITAS ──────────────────── -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+
+        <!-- Bar chart pendapatan bulanan -->
+        <section aria-label="Grafik pendapatan"
+                 class="lg:col-span-2 bg-white dark:bg-slate-800 rounded-2xl shadow-sm border border-gray-100 dark:border-slate-700 p-5">
+          <div class="flex items-center justify-between mb-4">
+            <h2 class="text-sm font-semibold text-gray-800 dark:text-slate-100">Pendapatan Bulanan</h2>
+            <select id="chart-year" onchange="renderBarChart()"
+                    class="text-xs border border-gray-200 dark:border-slate-600 rounded-lg px-2 py-1 bg-white dark:bg-slate-700 text-gray-700 dark:text-slate-200 outline-none">
+              <option value="2025">2025</option>
+              <option value="2024">2024</option>
+            </select>
+          </div>
+          <!-- Canvas chart (SVG-based) -->
+          <div id="bar-chart" class="flex items-end gap-2 h-44" aria-label="Bar chart pendapatan">
+            <!-- bar diisi via JS -->
+          </div>
+          <div id="bar-labels" class="flex gap-2 mt-1 text-center"></div>
+        </section>
+
+        <!-- Aktivitas terbaru -->
+        <section aria-label="Aktivitas terbaru"
+                 class="bg-white dark:bg-slate-800 rounded-2xl shadow-sm border border-gray-100 dark:border-slate-700 p-5">
+          <h2 class="text-sm font-semibold text-gray-800 dark:text-slate-100 mb-4">Aktivitas Terbaru</h2>
+          <ul id="activity-list" class="space-y-3">
+            <!-- diisi JS -->
+          </ul>
+        </section>
+      </div>
+
+      <!-- ── TABEL PESANAN ──────────────────────── -->
+      <section aria-label="Tabel pesanan"
+               class="bg-white dark:bg-slate-800 rounded-2xl shadow-sm border border-gray-100 dark:border-slate-700 p-5">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+          <h2 class="text-sm font-semibold text-gray-800 dark:text-slate-100">Pesanan Terkini</h2>
+          <div class="flex items-center gap-2">
+            <!-- Filter status -->
+            <select id="filter-status" onchange="filterTable()"
+                    class="text-xs border border-gray-200 dark:border-slate-600 rounded-lg px-2 py-1.5 bg-white dark:bg-slate-700 text-gray-700 dark:text-slate-200 outline-none">
+              <option value="">Semua Status</option>
+              <option value="Selesai">Selesai</option>
+              <option value="Diproses">Diproses</option>
+              <option value="Dikirim">Dikirim</option>
+              <option value="Dibatalkan">Dibatalkan</option>
+            </select>
+            <!-- Search tabel -->
+            <div class="flex items-center bg-gray-100 dark:bg-slate-700 rounded-xl px-3 py-1.5 gap-2">
+              <svg class="w-3.5 h-3.5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+              </svg>
+              <input id="table-search" type="search" placeholder="Cari pesanan..."
+                     class="bg-transparent text-xs outline-none w-28 md:w-40 text-gray-700 dark:text-slate-200 placeholder-gray-400"
+                     oninput="filterTable()" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Tabel -->
+        <div class="overflow-x-auto -mx-5 px-5">
+          <table class="w-full text-sm" aria-label="Daftar pesanan">
+            <thead>
+              <tr class="border-b border-gray-100 dark:border-slate-700 text-xs text-gray-500 dark:text-slate-400 text-left">
+                <th class="pb-3 pr-4 font-semibold cursor-pointer hover:text-brand-600 select-none"
+                    onclick="sortTable('id')">
+                  ID <span class="sort-icon" data-col="id">↕</span>
+                </th>
+                <th class="pb-3 pr-4 font-semibold cursor-pointer hover:text-brand-600 select-none"
+                    onclick="sortTable('customer')">
+                  Pelanggan <span class="sort-icon" data-col="customer">↕</span>
+                </th>
+                <th class="pb-3 pr-4 font-semibold cursor-pointer hover:text-brand-600 select-none hidden sm:table-cell"
+                    onclick="sortTable('product')">
+                  Produk <span class="sort-icon" data-col="product">↕</span>
+                </th>
+                <th class="pb-3 pr-4 font-semibold cursor-pointer hover:text-brand-600 select-none"
+                    onclick="sortTable('amount')">
+                  Total <span class="sort-icon" data-col="amount">↕</span>
+                </th>
+                <th class="pb-3 font-semibold">Status</th>
+              </tr>
+            </thead>
+            <tbody id="table-body">
+              <!-- diisi JS -->
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Pagination -->
+        <div class="flex flex-wrap items-center justify-between gap-3 mt-4 pt-4 border-t border-gray-100 dark:border-slate-700">
+          <p id="table-info" class="text-xs text-gray-400 dark:text-slate-500"></p>
+          <div class="flex gap-1" id="pagination"></div>
+        </div>
+      </section>
+
+      <!-- ── PROGRESS PRODUK ────────────────────── -->
+      <section aria-label="Produk terlaris"
+               class="bg-white dark:bg-slate-800 rounded-2xl shadow-sm border border-gray-100 dark:border-slate-700 p-5">
+        <h2 class="text-sm font-semibold text-gray-800 dark:text-slate-100 mb-4">Produk Terlaris</h2>
+        <div id="product-progress" class="space-y-4">
+          <!-- diisi JS -->
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="text-center text-xs text-gray-400 dark:text-slate-600 py-4 border-t border-gray-100 dark:border-slate-700">
+      © 2025 AdminDash — Dibuat dengan ❤️ menggunakan HTML, Tailwind CSS & Vanilla JS
+    </footer>
+  </div><!-- end main wrapper -->
+
+  <!-- ══════════════════════════════════════════════
+       TOAST NOTIFIKASI
+  ══════════════════════════════════════════════ -->
+  <div id="toast"
+       class="fixed bottom-6 right-6 z-50 hidden items-center gap-3 bg-gray-900 text-white text-sm px-4 py-3 rounded-2xl shadow-xl max-w-xs">
+    <span id="toast-icon">✔</span>
+    <span id="toast-msg"></span>
+  </div>
+
+  <!-- ══════════════════════════════════════════════
+       VANILLA JAVASCRIPT
+  ══════════════════════════════════════════════ -->
+  <script>
+    /* ─────────────────────────────────────────────
+       DATA DUMMY
+    ───────────────────────────────────────────── */
+    const ORDERS = [
+      { id: '#ORD-001', customer: 'Budi Santoso',   product: 'Laptop Pro 14',  amount: 12500000, status: 'Selesai'    },
+      { id: '#ORD-002', customer: 'Siti Rahayu',    product: 'Mouse Wireless', amount: 285000,   status: 'Dikirim'   },
+      { id: '#ORD-003', customer: 'Andi Wijaya',    product: 'Monitor 27"',    amount: 3750000,  status: 'Diproses'  },
+      { id: '#ORD-004', customer: 'Dewi Lestari',   product: 'Keyboard Mekanikal', amount: 950000, status: 'Selesai' },
+      { id: '#ORD-005', customer: 'Rudi Hermawan',  product: 'Headset Gaming', amount: 650000,   status: 'Dibatalkan'},
+      { id: '#ORD-006', customer: 'Maya Kusuma',    product: 'Webcam HD',      amount: 475000,   status: 'Selesai'   },
+      { id: '#ORD-007', customer: 'Fajar Nugroho',  product: 'SSD 1TB',        amount: 1250000,  status: 'Dikirim'   },
+      { id: '#ORD-008', customer: 'Lina Putri',     product: 'RAM 16GB',       amount: 850000,   status: 'Diproses'  },
+      { id: '#ORD-009', customer: 'Hendra Saputra', product: 'Cooling Pad',    amount: 185000,   status: 'Selesai'   },
+      { id: '#ORD-010', customer: 'Rina Oktavia',   product: 'USB Hub 7-Port', amount: 225000,   status: 'Dikirim'   },
+      { id: '#ORD-011', customer: 'Doni Setiawan',  product: 'Laptop Stand',   amount: 320000,   status: 'Selesai'   },
+      { id: '#ORD-012', customer: 'Yuni Pratiwi',   product: 'Speaker Bluetooth', amount: 540000, status: 'Dibatalkan'},
+    ];
+
+    const CHART_DATA = {
+      2025: [42, 65, 58, 80, 73, 91, 68, 87, 76, 95, 82, 110],
+      2024: [35, 50, 45, 62, 55, 78, 60, 72, 65, 88, 70, 95],
+    };
+
+    const ACTIVITIES = [
+      { icon: '🛒', text: 'Pesanan baru dari Budi Santoso', time: '2 menit lalu',   color: 'bg-brand-100 dark:bg-brand-900' },
+      { icon: '👤', text: 'Pengguna baru: Maya Kusuma',     time: '15 menit lalu',  color: 'bg-purple-100 dark:bg-purple-900' },
+      { icon: '💳', text: 'Pembayaran Rp 12.500.000 diterima', time: '1 jam lalu',  color: 'bg-green-100 dark:bg-green-900'  },
+      { icon: '🚚', text: 'Pengiriman #ORD-007 dikirim',    time: '2 jam lalu',     color: 'bg-accent-400/20'               },
+      { icon: '⚠️', text: 'Stok Laptop Pro 14 menipis',     time: '3 jam lalu',     color: 'bg-red-100 dark:bg-red-900'     },
+    ];
+
+    const NOTIFICATIONS = [
+      { text: '5 pesanan menunggu konfirmasi', time: '5 menit lalu',   type: 'warn'  },
+      { text: 'Pembayaran baru diterima',       time: '20 menit lalu',  type: 'ok'    },
+      { text: 'Stok Laptop Pro 14 < 10 unit',   time: '1 jam lalu',     type: 'warn'  },
+      { text: 'Laporan bulanan siap diunduh',   time: '3 jam lalu',     type: 'info'  },
+    ];
+
+    const PRODUCTS = [
+      { name: 'Laptop Pro 14',    sold: 340, max: 500, color: 'bg-brand-500' },
+      { name: 'Monitor 27"',      sold: 210, max: 500, color: 'bg-accent-500' },
+      { name: 'Mouse Wireless',   sold: 480, max: 500, color: 'bg-green-500'  },
+      { name: 'Keyboard Mekanik', sold: 155, max: 500, color: 'bg-purple-500' },
+    ];
+
+    /* ─────────────────────────────────────────────
+       STATE TABEL
+    ───────────────────────────────────────────── */
+    let tableData       = [...ORDERS];  // data yang aktif (setelah filter)
+    let currentPage     = 1;
+    const rowsPerPage   = 6;
+    let sortColumn      = '';           // kolom yang sedang diurutkan
+    let sortAscending   = true;
+
+    /* ─────────────────────────────────────────────
+       FORMAT ANGKA KE RUPIAH SINGKAT
+    ───────────────────────────────────────────── */
+    function formatRupiah(value) {
+      if (value >= 1_000_000) return (value / 1_000_000).toFixed(1) + ' jt';
+      if (value >= 1_000)     return (value / 1_000).toFixed(0) + ' rb';
+      return value.toString();
+    }
+
+    /* ─────────────────────────────────────────────
+       ANIMASI COUNTER (angka naik perlahan)
+    ───────────────────────────────────────────── */
+    function animateCounters() {
+      const counters = document.querySelectorAll('.counter');
+      counters.forEach(counter => {
+        const target   = parseInt(counter.dataset.target, 10);
+        const duration = 1500; // ms
+        const step     = Math.ceil(target / (duration / 16)); // ~60fps
+        let current    = 0;
+
+        const tick = () => {
+          current = Math.min(current + step, target);
+          // Format ribuan dengan titik
+          counter.textContent = current.toLocaleString('id-ID');
+          if (current < target) requestAnimationFrame(tick);
+        };
+        requestAnimationFrame(tick);
+      });
+    }
+
+    /* ─────────────────────────────────────────────
+       BAR CHART (SVG-less, div-based)
+    ───────────────────────────────────────────── */
+    function renderBarChart() {
+      const year      = parseInt(document.getElementById('chart-year').value, 10);
+      const data      = CHART_DATA[year] ?? CHART_DATA[2025];
+      const maxVal    = Math.max(...data);
+      const months    = ['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
+      const chartEl   = document.getElementById('bar-chart');
+      const labelEl   = document.getElementById('bar-labels');
+      const barColors = ['bg-brand-500', 'bg-brand-400'];
+
+      chartEl.innerHTML = '';
+      labelEl.innerHTML = '';
+
+      data.forEach((val, i) => {
+        const heightPct = Math.round((val / maxVal) * 100);
+        const isEven    = i % 2 === 0;
+
+        // Bar wrapper
+        const wrapper = document.createElement('div');
+        wrapper.className = 'flex-1 flex flex-col items-center justify-end group';
+
+        // Tooltip value
+        const tooltip = document.createElement('span');
+        tooltip.className = 'text-xs text-gray-500 dark:text-slate-400 mb-1 opacity-0 group-hover:opacity-100 transition-opacity font-medium';
+        tooltip.textContent = formatRupiah(val * 1_000_000);
+
+        // Bar
+        const bar = document.createElement('div');
+        bar.className = `chart-bar w-full rounded-t-lg ${isEven ? 'bg-brand-500' : 'bg-brand-300'} cursor-pointer`;
+        bar.style.height = '0%';
+        bar.setAttribute('role', 'img');
+        bar.setAttribute('aria-label', `${months[i]}: ${val}`);
+
+        wrapper.appendChild(tooltip);
+        wrapper.appendChild(bar);
+        chartEl.appendChild(wrapper);
+
+        // Label bulan
+        const label = document.createElement('div');
+        label.className = 'flex-1 text-center text-xs text-gray-400 dark:text-slate-500 mt-1';
+        label.textContent = months[i];
+        labelEl.appendChild(label);
+
+        // Animasi masuk (delay per bar)
+        setTimeout(() => {
+          bar.style.height = heightPct + '%';
+        }, i * 50 + 100);
+      });
+    }
+
+    /* ─────────────────────────────────────────────
+       RENDER AKTIVITAS TERBARU
+    ───────────────────────────────────────────── */
+    function renderActivity() {
+      const list = document.getElementById('activity-list');
+      list.innerHTML = ACTIVITIES.map(item => `
+        <li class="flex items-start gap-3">
+          <span class="w-8 h-8 rounded-xl ${item.color} flex items-center justify-center text-sm shrink-0">${item.icon}</span>
+          <div class="flex-1 min-w-0">
+            <p class="text-xs text-gray-700 dark:text-slate-300 leading-snug">${item.text}</p>
+            <p class="text-xs text-gray-400 dark:text-slate-500 mt-0.5">${item.time}</p>
+          </div>
+        </li>
+      `).join('');
+    }
+
+    /* ─────────────────────────────────────────────
+       RENDER NOTIFIKASI DROPDOWN
+    ───────────────────────────────────────────── */
+    function renderNotifications() {
+      const list = document.getElementById('notif-list');
+      const iconMap = { warn: '⚠️', ok: '✅', info: 'ℹ️' };
+      list.innerHTML = NOTIFICATIONS.map(n => `
+        <li class="flex items-start gap-3 px-4 py-3 hover:bg-gray-50 dark:hover:bg-slate-700 transition-colors">
+          <span class="text-sm shrink-0 mt-0.5">${iconMap[n.type]}</span>
+          <div>
+            <p class="text-xs text-gray-700 dark:text-slate-300">${n.text}</p>
+            <p class="text-xs text-gray-400 dark:text-slate-500 mt-0.5">${n.time}</p>
+          </div>
+        </li>
+      `).join('');
+    }
+
+    /* ─────────────────────────────────────────────
+       RENDER TABEL DENGAN PAGINASI
+    ───────────────────────────────────────────── */
+    const STATUS_STYLE = {
+      'Selesai'    : 'bg-green-100 text-green-700 dark:bg-green-900/50 dark:text-green-300',
+      'Diproses'   : 'bg-brand-100 text-brand-700 dark:bg-brand-900/50 dark:text-brand-300',
+      'Dikirim'    : 'bg-accent-400/20 text-accent-600 dark:text-accent-300',
+      'Dibatalkan' : 'bg-red-100 text-red-600 dark:bg-red-900/50 dark:text-red-300',
+    };
+
+    function renderTable() {
+      const tbody  = document.getElementById('table-body');
+      const start  = (currentPage - 1) * rowsPerPage;
+      const slice  = tableData.slice(start, start + rowsPerPage);
+
+      if (slice.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="5" class="py-8 text-center text-gray-400 dark:text-slate-500 text-sm">Tidak ada data ditemukan.</td></tr>`;
+      } else {
+        tbody.innerHTML = slice.map(row => `
+          <tr class="table-row border-b border-gray-50 dark:border-slate-700/50 hover:bg-brand-50/50 dark:hover:bg-slate-700/30">
+            <td class="py-3 pr-4 text-xs font-mono text-brand-600 dark:text-brand-300 font-medium">${row.id}</td>
+            <td class="py-3 pr-4 text-xs font-medium text-gray-700 dark:text-slate-300">${row.customer}</td>
+            <td class="py-3 pr-4 text-xs text-gray-500 dark:text-slate-400 hidden sm:table-cell">${row.product}</td>
+            <td class="py-3 pr-4 text-xs font-semibold text-gray-800 dark:text-slate-200">Rp ${row.amount.toLocaleString('id-ID')}</td>
+            <td class="py-3">
+              <span class="text-xs px-2.5 py-1 rounded-full font-medium ${STATUS_STYLE[row.status] ?? ''}">
+                ${row.status}
+              </span>
+            </td>
+          </tr>
+        `).join('');
+      }
+
+      // Info teks
+      const total = tableData.length;
+      document.getElementById('table-info').textContent =
+        `Menampilkan ${Math.min(start + 1, total)}–${Math.min(start + rowsPerPage, total)} dari ${total} pesanan`;
+
+      renderPagination();
+    }
+
+    /* Render tombol paginasi */
+    function renderPagination() {
+      const totalPages = Math.ceil(tableData.length / rowsPerPage);
+      const pag        = document.getElementById('pagination');
+      pag.innerHTML    = '';
+
+      for (let i = 1; i <= totalPages; i++) {
+        const btn = document.createElement('button');
+        btn.textContent = i;
+        btn.className   = `w-7 h-7 text-xs rounded-lg font-medium transition-colors
+          ${i === currentPage
+            ? 'bg-brand-600 text-white'
+            : 'bg-gray-100 dark:bg-slate-700 text-gray-600 dark:text-slate-300 hover:bg-brand-100'}`;
+        btn.onclick = () => { currentPage = i; renderTable(); };
+        pag.appendChild(btn);
+      }
+    }
+
+    /* ─────────────────────────────────────────────
+       FILTER + SEARCH TABEL
+    ───────────────────────────────────────────── */
+    function filterTable() {
+      const query  = document.getElementById('table-search').value.toLowerCase().trim();
+      const status = document.getElementById('filter-status').value;
+
+      tableData = ORDERS.filter(row => {
+        const matchSearch = !query ||
+          row.id.toLowerCase().includes(query)       ||
+          row.customer.toLowerCase().includes(query) ||
+          row.product.toLowerCase().includes(query);
+        const matchStatus = !status || row.status === status;
+        return matchSearch && matchStatus;
+      });
+
+      currentPage = 1; // reset ke halaman pertama
+      renderTable();
+    }
+
+    /* ─────────────────────────────────────────────
+       SORT TABEL
+    ───────────────────────────────────────────── */
+    function sortTable(column) {
+      // Toggle arah jika kolom sama
+      if (sortColumn === column) {
+        sortAscending = !sortAscending;
+      } else {
+        sortColumn    = column;
+        sortAscending = true;
+      }
+
+      tableData.sort((a, b) => {
+        let valA = a[column];
+        let valB = b[column];
+        if (typeof valA === 'string') valA = valA.toLowerCase();
+        if (typeof valB === 'string') valB = valB.toLowerCase();
+        if (valA < valB) return sortAscending ? -1 : 1;
+        if (valA > valB) return sortAscending ? 1 : -1;
+        return 0;
+      });
+
+      // Update ikon sort
+      document.querySelectorAll('.sort-icon').forEach(el => { el.textContent = '↕'; });
+      const icon = document.querySelector(`.sort-icon[data-col="${column}"]`);
+      if (icon) icon.textContent = sortAscending ? '↑' : '↓';
+
+      currentPage = 1;
+      renderTable();
+    }
+
+    /* ─────────────────────────────────────────────
+       RENDER PROGRESS BAR PRODUK
+    ───────────────────────────────────────────── */
+    function renderProductProgress() {
+      const container = document.getElementById('product-progress');
+      container.innerHTML = PRODUCTS.map(p => {
+        const pct = Math.round((p.sold / p.max) * 100);
+        return `
+          <div>
+            <div class="flex items-center justify-between mb-1">
+              <span class="text-xs font-medium text-gray-700 dark:text-slate-300">${p.name}</span>
+              <span class="text-xs text-gray-500 dark:text-slate-400">${p.sold}/${p.max} unit</span>
+            </div>
+            <div class="w-full bg-gray-100 dark:bg-slate-700 rounded-full h-2">
+              <div class="${p.color} h-2 rounded-full transition-all duration-700" style="width: 0%"
+                   data-target-width="${pct}%"></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      // Animasi progress bar setelah render
+      requestAnimationFrame(() => {
+        container.querySelectorAll('[data-target-width]').forEach(bar => {
+          bar.style.width = bar.dataset.targetWidth;
+        });
+      });
+    }
+
+    /* ─────────────────────────────────────────────
+       SIDEBAR (mobile open/close)
+    ───────────────────────────────────────────── */
+    function openSidebar() {
+      document.getElementById('sidebar').classList.add('open');
+      document.getElementById('sidebar-overlay').classList.add('active');
+    }
+
+    function closeSidebar() {
+      document.getElementById('sidebar').classList.remove('open');
+      document.getElementById('sidebar-overlay').classList.remove('active');
+    }
+
+    /* ─────────────────────────────────────────────
+       NAV ITEM AKTIF
+    ───────────────────────────────────────────── */
+    function setActiveNav(el, page) {
+      // Hapus kelas aktif dari semua nav
+      document.querySelectorAll('.nav-item').forEach(btn => btn.classList.remove('active'));
+      el.classList.add('active');
+
+      // Update judul halaman & breadcrumb
+      const pageLabels = {
+        dashboard : 'Dashboard',
+        analytics : 'Analitik',
+        users     : 'Pengguna',
+        orders    : 'Pesanan',
+        products  : 'Produk',
+        settings  : 'Pengaturan',
+      };
+      const label = pageLabels[page] ?? page;
+      document.getElementById('page-title').textContent       = label;
+      document.getElementById('breadcrumb-page').textContent  = label;
+
+      closeSidebar();
+      showToast(`Berpindah ke halaman ${label}`, 'info');
+    }
+
+    /* ─────────────────────────────────────────────
+       DARK MODE TOGGLE
+    ───────────────────────────────────────────── */
+    function toggleDarkMode() {
+      const html = document.documentElement;
+      const isDark = html.classList.toggle('dark');
+      document.getElementById('icon-sun').classList.toggle('hidden', !isDark);
+      document.getElementById('icon-moon').classList.toggle('hidden', isDark);
+      localStorage.setItem('theme', isDark ? 'dark' : 'light');
+      showToast(isDark ? 'Mode gelap aktif' : 'Mode terang aktif', 'info');
+    }
+
+    /* Terapkan tema tersimpan saat load */
+    function applyStoredTheme() {
+      const stored = localStorage.getItem('theme');
+      const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      const useDark = stored === 'dark' || (!stored && prefersDark);
+      if (useDark) {
+        document.documentElement.classList.add('dark');
+        document.getElementById('icon-sun').classList.remove('hidden');
+        document.getElementById('icon-moon').classList.add('hidden');
+      }
+    }
+
+    /* ─────────────────────────────────────────────
+       NOTIFIKASI DROPDOWN TOGGLE
+    ───────────────────────────────────────────── */
+    function toggleNotif() {
+      const dropdown = document.getElementById('notif-dropdown');
+      dropdown.classList.toggle('hidden');
+    }
+
+    function clearNotif() {
+      document.getElementById('notif-list').innerHTML =
+        '<li class="px-4 py-6 text-center text-xs text-gray-400">Tidak ada notifikasi</li>';
+      // Sembunyikan dot
+      document.querySelector('.pulse-dot')?.classList.add('hidden');
+      showToast('Semua notifikasi dihapus', 'ok');
+    }
+
+    /* Tutup dropdown notif jika klik di luar */
+    document.addEventListener('click', function(e) {
+      const dropdown = document.getElementById('notif-dropdown');
+      const btn      = e.target.closest('[onclick="toggleNotif()"]');
+      if (!btn && !dropdown.contains(e.target)) {
+        dropdown.classList.add('hidden');
+      }
+    });
+
+    /* ─────────────────────────────────────────────
+       GLOBAL SEARCH (filter tabel + scroll ke tabel)
+    ───────────────────────────────────────────── */
+    function handleGlobalSearch(query) {
+      document.getElementById('table-search').value = query;
+      filterTable();
+      if (query.length > 0) {
+        document.querySelector('[aria-label="Tabel pesanan"]')
+                ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    }
+
+    /* ─────────────────────────────────────────────
+       TOAST NOTIFIKASI
+    ───────────────────────────────────────────── */
+    let toastTimer = null;
+
+    function showToast(message, type = 'ok') {
+      const toast   = document.getElementById('toast');
+      const iconEl  = document.getElementById('toast-icon');
+      const msgEl   = document.getElementById('toast-msg');
+      const icons   = { ok: '✔', warn: '⚠️', info: 'ℹ️', error: '✖' };
+
+      iconEl.textContent = icons[type] ?? '✔';
+      msgEl.textContent  = message;
+      toast.classList.remove('hidden');
+      toast.classList.add('flex');
+
+      // Auto-sembunyikan setelah 3 detik
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.add('hidden');
+        toast.classList.remove('flex');
+      }, 3000);
+    }
+
+    /* ─────────────────────────────────────────────
+       LOGOUT (simulasi)
+    ───────────────────────────────────────────── */
+    function logout() {
+      showToast('Anda telah keluar dari sistem', 'warn');
+    }
+
+    /* ─────────────────────────────────────────────
+       INISIALISASI SEMUA KOMPONEN
+    ───────────────────────────────────────────── */
+    document.addEventListener('DOMContentLoaded', function() {
+      applyStoredTheme();
+      animateCounters();
+      renderBarChart();
+      renderActivity();
+      renderNotifications();
+      renderTable();
+      renderProductProgress();
+    });
+  </script>
+</body>
+</html>
